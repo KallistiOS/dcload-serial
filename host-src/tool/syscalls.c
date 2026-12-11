@@ -556,13 +556,18 @@ void dc_closedir(void) {
             log_msg(LOG_DIR, "closedir", "'%s'", curr_dir->name ? curr_dir->name : "<unknown>");
 
             retval = closedir(curr_dir->dir);
+            if(retval)
+                log_msg(LOG_DIR, "closedir", "'%s' failed: %s", curr_dir->name ? curr_dir->name : "<unknown>", strerror(errno));
+
             free(curr_dir->name);
             curr_dir->dir = NULL;
             curr_dir->name = NULL;
         } else {
+            log_msg(LOG_DIR, "closedir", "handle %u is not open", i);
             retval = 0;
         }
     } else {
+        log_msg(LOG_DIR, "closedir", "invalid handle %u", i);
         retval = -1;
     }
 
@@ -580,9 +585,11 @@ void dc_readdir(void) {
 
             log_msg(LOG_DIR, "readdir", "'%s'", curr_dir->name ? curr_dir->name : "<unknown>");
         } else {
+            log_msg(LOG_DIR, "readdir", "handle %u is not open", i);
             somedirent = NULL;
         }
     } else {
+        log_msg(LOG_DIR, "readdir", "invalid handle %u", i);
         somedirent = NULL;
     }
 
@@ -625,10 +632,13 @@ void dc_rewinddir(void) {
             log_msg(LOG_DIR, "rewinddir", "'%s'", curr_dir->name ? curr_dir->name : "<unknown>");
 
             rewinddir(curr_dir->dir);
+        } else {
+            log_msg(LOG_DIR, "rewinddir", "handle %u is not open", i);
         }
 
         retval = 0;
     } else {
+        log_msg(LOG_DIR, "rewinddir", "invalid handle %u", i);
         retval = -1;
     }
 
