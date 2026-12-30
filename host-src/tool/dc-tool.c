@@ -694,10 +694,17 @@ int open_serial(const char *devicename, unsigned int speed, unsigned int *speedt
 
     ctmoCommPort.ReadIntervalTimeout = MAXDWORD;
     ctmoCommPort.ReadTotalTimeoutMultiplier = MAXDWORD;
-    ctmoCommPort.ReadTotalTimeoutConstant = MAXDWORD;
+    ctmoCommPort.ReadTotalTimeoutConstant = MAXDWORD - 1;
     ctmoCommPort.WriteTotalTimeoutMultiplier = 0;
     ctmoCommPort.WriteTotalTimeoutConstant = 0;
-    SetCommTimeouts(hCommPort, &ctmoCommPort);
+
+    fSuccess = SetCommTimeouts(hCommPort, &ctmoCommPort);
+    if(!fSuccess) {
+        printf("*Error setting com port timeouts\n");
+        output_error();
+        return -1;
+    }
+
     dcbCommPort.DCBlength = sizeof(DCB);
 
     fSuccess = GetCommState(hCommPort, &dcbCommPort);
@@ -711,6 +718,7 @@ int open_serial(const char *devicename, unsigned int speed, unsigned int *speedt
     dcbCommPort.ByteSize = DATA_BITS;
     dcbCommPort.Parity = PARITY_SET;
     dcbCommPort.StopBits = STOP_BITS;
+    dcbCommPort.fRtsControl = RTS_CONTROL_ENABLE;
 
     fSuccess = SetCommState(hCommPort, &dcbCommPort);
     if(!fSuccess) {
